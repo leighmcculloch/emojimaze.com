@@ -37,6 +37,16 @@ h1 {
     gap: 5px;
 }
 
+.checkbox-group {
+    cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: auto;
+    margin-right: 5px;
+    cursor: pointer;
+}
+
 button {
     padding: 8px 15px;
     background-color: #4CAF50;
@@ -143,6 +153,12 @@ input {
     position: absolute;
     background-color: gold;
     z-index: -1;
+}
+
+/* Path visibility toggling */
+.hide-path .on-path::before,
+.hide-path .on-path::after {
+    display: none;
 }
 
 /* Horizontal path segments */

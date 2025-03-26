@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const printBtn = document.getElementById('print');
     const rowsInput = document.getElementById('rows');
     const colsInput = document.getElementById('columns');
+    const showPathCheckbox = document.getElementById('show-path');
 
     // Direction constants
     const DIRECTIONS = {
@@ -45,9 +46,20 @@ document.addEventListener('DOMContentLoaded', () => {
     let cols = 5;
     let startPos = { row: 0, col: 0 };
     let endPos = null;
+    
+    // Whether to show the solution path
+    let showPath = localStorage.getItem('showPath') !== null 
+        ? localStorage.getItem('showPath') === 'true'
+        : true; // Default to true if not set
 
     // Initialize
     function init() {
+        // Set the checkbox to match the stored value
+        showPathCheckbox.checked = showPath;
+        
+        // Update the maze container class based on initial showPath value
+        updatePathVisibility();
+        
         generateMaze();
         setupEventListeners();
     }
@@ -56,6 +68,26 @@ document.addEventListener('DOMContentLoaded', () => {
     function setupEventListeners() {
         generateBtn.addEventListener('click', generateMaze);
         printBtn.addEventListener('click', () => window.print());
+        
+        // Add event listener for the show path checkbox
+        showPathCheckbox.addEventListener('change', () => {
+            showPath = showPathCheckbox.checked;
+            
+            // Save preference to localStorage
+            localStorage.setItem('showPath', showPath);
+            
+            // Update the UI to reflect the change
+            updatePathVisibility();
+        });
+    }
+    
+    // Update the path visibility in the UI
+    function updatePathVisibility() {
+        if (showPath) {
+            mazeEl.classList.remove('hide-path');
+        } else {
+            mazeEl.classList.add('hide-path');
+        }
     }
 
     // Generate a new maze
@@ -370,6 +402,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderMaze() {
         mazeEl.innerHTML = '';
         mazeEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+        
+        // Apply path visibility setting
+        updatePathVisibility();
         
         // Create cells
         const cellElements = [];

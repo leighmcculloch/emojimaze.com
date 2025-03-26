@@ -298,6 +298,18 @@ footer {
         padding-top: 4px; /* Adjusts for emoji vertical alignment */
     }
     
+    .start {
+        border: 3px solid green;
+        border-width: 3px !important;
+        border-color: green !important;
+    }
+    
+    .end {
+        border: 3px solid red;
+        border-width: 3px !important;
+        border-color: red !important;
+    }
+    
     
     .legend-emoji {
         display: flex;

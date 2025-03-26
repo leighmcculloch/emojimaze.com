@@ -28,7 +28,16 @@ h1 {
     align-items: center;
     gap: 15px;
     margin-bottom: 20px;
+    flex-direction: column;
+}
+
+.controls-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
     flex-wrap: wrap;
+    margin: 5px 0;
 }
 
 .control-group {

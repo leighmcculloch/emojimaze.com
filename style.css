@@ -111,6 +111,7 @@ input {
     align-items: center;
     font-size: 32px;
     border: 2px solid #ddd;
+    position: relative;
 }
 
 .start {
@@ -119,6 +120,116 @@ input {
 
 .end {
     border: 3px solid red;
+}
+
+.on-path {
+    position: relative;
+    z-index: 1;
+}
+
+.on-path::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 215, 0, 0.3);
+    z-index: -1;
+}
+
+.on-path::after {
+    content: '';
+    position: absolute;
+    background-color: gold;
+    z-index: -1;
+}
+
+/* Horizontal path segments */
+.path-from-left.path-to-right::after,
+.path-from-right.path-to-left::after {
+    height: 6px;
+    top: 50%;
+    left: 0;
+    right: 0;
+    margin-top: -3px;
+}
+
+/* Vertical path segments */
+.path-from-top.path-to-bottom::after,
+.path-from-bottom.path-to-top::after {
+    width: 6px;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    margin-left: -3px;
+}
+
+/* Corner pieces - top-left to right or bottom */
+.path-from-top.path-to-right::after,
+.path-from-left.path-to-bottom::after,
+.path-from-right.path-to-top::after,
+.path-from-bottom.path-to-left::after {
+    width: 6px;
+    height: 6px;
+    border-radius: 0;
+    clip-path: none;
+}
+
+/* Top-left corner */
+.path-from-top.path-to-right::after,
+.path-from-right.path-to-top::after {
+    width: calc(50% + 3px);
+    height: calc(50% + 3px);
+    top: 0;
+    right: 0;
+    left: auto;
+    bottom: auto;
+    border-bottom-left-radius: 12px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 100%, 50% 50%, 0 50%);
+    background-color: gold;
+}
+
+/* Top-right corner */
+.path-from-top.path-to-left::after,
+.path-from-left.path-to-top::after {
+    width: calc(50% + 3px);
+    height: calc(50% + 3px);
+    top: 0;
+    left: 0;
+    right: auto;
+    bottom: auto;
+    border-bottom-right-radius: 12px;
+    clip-path: polygon(0 0, 100% 0, 100% 50%, 50% 50%, 50% 100%, 0 100%);
+    background-color: gold;
+}
+
+/* Bottom-left corner */
+.path-from-bottom.path-to-right::after,
+.path-from-right.path-to-bottom::after {
+    width: calc(50% + 3px);
+    height: calc(50% + 3px);
+    bottom: 0;
+    right: 0;
+    left: auto;
+    top: auto;
+    border-top-left-radius: 12px;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 50%, 50% 50%, 50% 0);
+    background-color: gold;
+}
+
+/* Bottom-right corner */
+.path-from-bottom.path-to-left::after,
+.path-from-left.path-to-bottom::after {
+    width: calc(50% + 3px);
+    height: calc(50% + 3px);
+    bottom: 0;
+    left: 0;
+    right: auto;
+    top: auto;
+    border-top-right-radius: 12px;
+    clip-path: polygon(0 0, 50% 0, 50% 50%, 100% 50%, 100% 100%, 0 100%);
+    background-color: gold;
 }
 
 .instructions {
@@ -149,7 +260,7 @@ footer {
 }
 
 @media print {
-    .controls, button, footer {
+    .controls, button, footer, .print-hide {
         display: none;
     }
     
@@ -158,8 +269,18 @@ footer {
         background-color: white;
     }
     
-    .maze {
+    .maze, .legend-item, .instructions {
         box-shadow: none;
+    }
+    
+    .cell {
+        border-color: #999;
+    }
+    
+    /* Hide solution path in print view */
+    .on-path::before,
+    .on-path::after {
+        display: none;
     }
 }
 

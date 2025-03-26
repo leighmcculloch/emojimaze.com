@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Current emoji set and maze data
     let emojiSet = {};
     let mazeData = [];
+    let mazePath = [];
     let rows = 5;
     let cols = 5;
     let startPos = { row: 0, col: 0 };
@@ -96,37 +97,201 @@ document.addEventListener('DOMContentLoaded', () => {
         renderLegend();
     }
 
-    // Generate a valid path from start to end
+    // Generate a balanced path from start to end with some twists and turns
     function generatePath() {
         const path = [{ ...startPos }];
         let current = { ...startPos };
+        let lastDirection = null;
+        let consecutiveSameDir = 0;
         
-        while (!(current.row === endPos.row && current.col === endPos.col)) {
-            // Get possible directions from current position
-            const possibleMoves = getPossibleMoves(current);
+        // Set reasonable path length requirements based on grid size
+        // For a 5x5 grid, this would be around 5-7 steps minimum
+        const minPathLength = Math.max(Math.floor((rows + cols) / 2), 5);
+        
+        // Safety measure: max attempts to prevent browser lockup
+        let attempts = 0;
+        const maxAttempts = 5;
+        
+        while (attempts < maxAttempts) {
+            attempts++;
             
-            if (possibleMoves.length === 0) {
-                // No valid moves, backtrack or restart
-                if (path.length > 1) {
-                    path.pop();
-                    current = { ...path[path.length - 1] };
-                } else {
-                    // Start over if we can't progress
-                    return generatePath();
+            // Reset maze and path
+            mazeData = Array(rows).fill().map(() => Array(cols).fill(null));
+            path.length = 1;
+            path[0] = { ...startPos };
+            current = { ...startPos };
+            lastDirection = null;
+            consecutiveSameDir = 0;
+            
+            // Max iterations to prevent infinite loops
+            let maxIterations = rows * cols * 2;
+            let iterations = 0;
+            
+            let pathComplete = false;
+            
+            while (!pathComplete && iterations < maxIterations) {
+                iterations++;
+                
+                // Get possible directions from current position
+                let possibleMoves = getPossibleMoves(current);
+                
+                // If no moves available, try to backtrack once
+                if (possibleMoves.length === 0) {
+                    if (path.length > 1) {
+                        // Backtrack one step
+                        mazeData[current.row][current.col] = null;
+                        path.pop();
+                        current = { ...path[path.length - 1] };
+                        // Continue with next iteration
+                        continue;
+                    } else {
+                        // Can't backtrack further, restart
+                        break;
+                    }
                 }
-                continue;
+                
+                // If we've reached the end and have a decent path length, we can finish
+                if (current.row === endPos.row && current.col === endPos.col) {
+                    if (path.length >= minPathLength) {
+                        pathComplete = true;
+                        break;
+                    } else {
+                        // Path too short - don't consider the end yet
+                        possibleMoves = possibleMoves.filter(move => 
+                            !(move.row === endPos.row && move.col === endPos.col));
+                        
+                        if (possibleMoves.length === 0) {
+                            // If no other moves, we have to restart
+                            break;
+                        }
+                    }
+                }
+                
+                // Choose next move with moderate preference for turns
+                let nextMove;
+                
+                if (path.length > 1 && lastDirection) {
+                    // Check if we've been going in the same direction too long
+                    const shouldTurn = consecutiveSameDir >= 2 || Math.random() < 0.4;
+                    
+                    // Group possible moves by direction change
+                    const continuingMoves = possibleMoves.filter(move => {
+                        const dir = getDirectionBetween(current, move);
+                        return dir === lastDirection;
+                    });
+                    
+                    const turningMoves = possibleMoves.filter(move => {
+                        const dir = getDirectionBetween(current, move);
+                        return dir !== lastDirection;
+                    });
+                    
+                    if (shouldTurn && turningMoves.length > 0) {
+                        // Choose a random turning move
+                        nextMove = turningMoves[Math.floor(Math.random() * turningMoves.length)];
+                    } else if (continuingMoves.length > 0) {
+                        // Continue straight if possible
+                        nextMove = continuingMoves[Math.floor(Math.random() * continuingMoves.length)];
+                    } else {
+                        // No choice but to turn
+                        nextMove = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+                    }
+                } else {
+                    // First move or no last direction, pick randomly
+                    nextMove = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+                }
+                
+                // Set the direction in the current cell
+                const direction = getDirectionBetween(current, nextMove);
+                mazeData[current.row][current.col] = direction;
+                
+                // Track consecutive same direction moves
+                if (direction === lastDirection) {
+                    consecutiveSameDir++;
+                } else {
+                    consecutiveSameDir = 0;
+                }
+                
+                // Update last direction
+                lastDirection = direction;
+                
+                // Move to the next cell
+                current = { ...nextMove };
+                path.push(current);
+                
+                // If path is getting too long, gently guide toward the end
+                if (path.length > rows * cols / 2) {
+                    // 25% chance to try to move toward the end
+                    if (Math.random() < 0.25) {
+                        const distToEnd = Math.abs(current.row - endPos.row) + Math.abs(current.col - endPos.col);
+                        
+                        // Get viable moves that reduce distance to end
+                        possibleMoves = getPossibleMoves(current);
+                        const endDirMoves = possibleMoves.filter(move => {
+                            const newDist = Math.abs(move.row - endPos.row) + Math.abs(move.col - endPos.col);
+                            return newDist < distToEnd;
+                        });
+                        
+                        if (endDirMoves.length > 0) {
+                            // Choose one of the moves that gets us closer to the end
+                            const endDirMove = endDirMoves[Math.floor(Math.random() * endDirMoves.length)];
+                            const endDirection = getDirectionBetween(current, endDirMove);
+                            
+                            mazeData[current.row][current.col] = endDirection;
+                            current = { ...endDirMove };
+                            path[path.length - 1] = current; // Replace last entry
+                        }
+                    }
+                }
             }
             
-            // Choose a direction that generally moves toward the end
-            const move = chooseSmartMove(current, possibleMoves);
+            if (pathComplete) {
+                // Store the final path
+                mazePath = path.map(pos => ({ ...pos }));
+                return true;
+            }
+        }
+        
+        // If we've reached maximum attempts, create a simple direct path
+        // This is a fallback to ensure the maze is always solvable
+        return createSimplePath();
+    }
+    
+    // Fallback function to create a simple direct path if the main algorithm fails
+    function createSimplePath() {
+        mazeData = Array(rows).fill().map(() => Array(cols).fill(null));
+        let current = { ...startPos };
+        
+        // Reset path and add starting position
+        mazePath = [{ ...startPos }];
+        
+        while (!(current.row === endPos.row && current.col === endPos.col)) {
+            // Move horizontally first, then vertically
+            if (current.col !== endPos.col) {
+                // Move horizontally
+                const direction = current.col < endPos.col ? DIRECTIONS.RIGHT : DIRECTIONS.LEFT;
+                mazeData[current.row][current.col] = direction;
+                
+                // Update position
+                if (direction === DIRECTIONS.RIGHT) {
+                    current.col++;
+                } else {
+                    current.col--;
+                }
+            } else if (current.row !== endPos.row) {
+                // Move vertically
+                const direction = current.row < endPos.row ? DIRECTIONS.DOWN : DIRECTIONS.UP;
+                mazeData[current.row][current.col] = direction;
+                
+                // Update position
+                if (direction === DIRECTIONS.DOWN) {
+                    current.row++;
+                } else {
+                    current.row--;
+                }
+            }
             
-            // Determine direction emoji
-            const direction = getDirectionBetween(current, move);
-            mazeData[current.row][current.col] = direction;
-            
-            // Move to the next cell
-            current = { ...move };
-            path.push(current);
+            // Add position to path
+            mazePath.push({ ...current });
         }
         
         return true;
@@ -153,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return moves;
     }
 
-    // Choose a move that generally moves toward the end
+    // This function is no longer used with the new algorithm, kept for reference
     function chooseSmartMove(current, possibleMoves) {
         // Calculate distances to end
         const movesWithScores = possibleMoves.map(move => {
@@ -206,10 +371,14 @@ document.addEventListener('DOMContentLoaded', () => {
         mazeEl.innerHTML = '';
         mazeEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
         
+        // Create cells
+        const cellElements = [];
         for (let row = 0; row < rows; row++) {
             for (let col = 0; col < cols; col++) {
                 const cell = document.createElement('div');
                 cell.className = 'cell';
+                cell.dataset.row = row;
+                cell.dataset.col = col;
                 
                 // Add special classes for start and end
                 if (row === startPos.row && col === startPos.col) {
@@ -223,7 +392,37 @@ document.addEventListener('DOMContentLoaded', () => {
                 const direction = mazeData[row][col];
                 cell.textContent = emojiSet[direction.toUpperCase()];
                 
+                // Add path class if this cell is in the solution path
+                const onPath = mazePath.some(pos => pos.row === row && pos.col === col);
+                if (onPath) {
+                    cell.classList.add('on-path');
+                    
+                    // Find position in path to determine sequence
+                    const pathIndex = mazePath.findIndex(pos => pos.row === row && pos.col === col);
+                    if (pathIndex !== -1) {
+                        cell.dataset.pathIndex = pathIndex;
+                        
+                        // Add special classes for path styling
+                        if (pathIndex > 0 && pathIndex < mazePath.length - 1) {
+                            const prev = mazePath[pathIndex - 1];
+                            const next = mazePath[pathIndex + 1];
+                            
+                            // Determine path direction for this segment
+                            if (prev.row < row) cell.classList.add('path-from-top');
+                            if (prev.col > col) cell.classList.add('path-from-right');
+                            if (prev.row > row) cell.classList.add('path-from-bottom');
+                            if (prev.col < col) cell.classList.add('path-from-left');
+                            
+                            if (next.row < row) cell.classList.add('path-to-top');
+                            if (next.col > col) cell.classList.add('path-to-right');
+                            if (next.row > row) cell.classList.add('path-to-bottom');
+                            if (next.col < col) cell.classList.add('path-to-left');
+                        }
+                    }
+                }
+                
                 mazeEl.appendChild(cell);
+                cellElements.push(cell);
             }
         }
     }

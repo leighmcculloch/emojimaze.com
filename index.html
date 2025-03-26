@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emoji Maze Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Emoji Maze Generator</h1>
+        <p>A printable maze activity for elementary school kids</p>
+    </header>
+
+    <div class="controls">
+        <div class="control-group">
+            <label for="rows">Rows:</label>
+            <input type="number" id="rows" min="3" max="15" value="5">
+        </div>
+        <div class="control-group">
+            <label for="columns">Columns:</label>
+            <input type="number" id="columns" min="3" max="15" value="5">
+        </div>
+        <button id="generate">Generate New Maze</button>
+        <button id="print">Print Maze</button>
+    </div>
+
+    <div class="legend-container">
+        <h2>Legend</h2>
+        <div id="legend" class="legend"></div>
+    </div>
+
+    <div class="maze-container">
+        <div id="maze" class="maze"></div>
+    </div>
+
+    <div class="instructions">
+        <h2>How to Solve</h2>
+        <ol>
+            <li>Start at the top-left square (marked with a green border).</li>
+            <li>Look at the emoji in the current square.</li>
+            <li>Move in the direction that emoji represents (see legend above).</li>
+            <li>Continue until you reach one of the corner squares (marked with a red border).</li>
+        </ol>
+    </div>
+
+    <footer>
+        <p>Created for educational purposes. Feel free to print and use in classrooms!</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

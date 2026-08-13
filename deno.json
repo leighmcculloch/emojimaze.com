@@ -3,7 +3,7 @@
     "dev": "deno run --watch main.ts"
   },
   "imports": {
-    "@std/http": "jsr:@std/http@^1.0.11"
+    "@std/http": "jsr:@std/http@^1.1.3"
   },
   "deploy": {
     "project": "1aa24471-6813-4e22-9e20-a7309ee2b7c2",

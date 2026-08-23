@@ -22,6 +22,68 @@ h1 {
     margin-bottom: 10px;
 }
 
+.easter-egg {
+    color: #9a6700;
+    font-weight: bold;
+    animation: secret-reveal 500ms ease-out;
+}
+
+.secret-mode h1 {
+    color: #7c3aed;
+    text-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
+}
+
+.secret-mode .maze {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1), 0 0 24px rgba(250, 204, 21, 0.55);
+}
+
+.secret-sparkle {
+    position: fixed;
+    top: -2rem;
+    left: calc(10% + var(--sparkle-index) * 16%);
+    z-index: 10;
+    pointer-events: none;
+    font-size: 1.75rem;
+    animation: secret-fall 1.8s ease-in forwards;
+    animation-delay: calc(var(--sparkle-index) * 70ms);
+}
+
+@keyframes secret-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes secret-fall {
+    from {
+        opacity: 0;
+        transform: translateY(0) rotate(0deg);
+    }
+    20% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+        transform: translateY(70vh) rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .easter-egg,
+    .secret-sparkle {
+        animation: none;
+    }
+
+    .secret-sparkle {
+        display: none;
+    }
+}
+
 .controls {
     display: flex;
     justify-content: center;
@@ -286,6 +348,11 @@ footer {
 
 @media print {
     .controls, button, footer, .print-hide {
+        display: none;
+    }
+
+    .easter-egg,
+    .secret-sparkle {
         display: none;
     }
     

@@ -7,6 +7,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const rowsInput = document.getElementById('rows');
     const colsInput = document.getElementById('columns');
     const showPathCheckbox = document.getElementById('show-path');
+    const easterEggEl = document.getElementById('easter-egg');
+
+    // A secret route for curious maze explorers.
+    const SECRET_SEQUENCE = [
+        'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
+        'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'
+    ];
+    const SECRET_EMOJIS = ['🥚', '✨', '🧭', '🦄', '🌈', '🎉'];
+    let secretProgress = 0;
+    let secretActivated = false;
 
     // Direction constants
     const DIRECTIONS = {
@@ -69,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         generateMaze();
         setupEventListeners();
+        setupSecretEasterEgg();
     }
 
     // Setup event listeners
@@ -85,6 +96,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Update the UI to reflect the change
             updatePathVisibility();
+        });
+    }
+
+    // Listen for the classic hidden key sequence without interrupting normal input.
+    function setupSecretEasterEgg() {
+        document.addEventListener('keydown', (event) => {
+            if (secretActivated) return;
+
+            const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+            if (key === SECRET_SEQUENCE[secretProgress]) {
+                secretProgress++;
+            } else {
+                secretProgress = key === SECRET_SEQUENCE[0] ? 1 : 0;
+            }
+
+            if (secretProgress === SECRET_SEQUENCE.length) {
+                activateSecretEasterEgg();
+            }
+        });
+    }
+
+    function activateSecretEasterEgg() {
+        secretActivated = true;
+        document.body.classList.add('secret-mode');
+        easterEggEl.hidden = false;
+
+        SECRET_EMOJIS.forEach((emoji, index) => {
+            const sparkle = document.createElement('span');
+            sparkle.className = 'secret-sparkle';
+            sparkle.textContent = emoji;
+            sparkle.style.setProperty('--sparkle-index', index);
+            document.body.appendChild(sparkle);
+            sparkle.addEventListener('animationend', () => sparkle.remove(), { once: true });
         });
     }
 

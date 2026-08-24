@@ -8,8 +8,15 @@
 </head>
 <body>
     <header>
-        <h1>Emoji Maze <span class="print-hide">Generator</span></h1>
+        <h1 id="title-secret" class="title-secret" tabindex="0" role="button"
+            aria-label="Emoji Maze Generator — try clicking five times"
+            title="Try clicking five times">Emoji Maze <span class="print-hide">Generator</span></h1>
     </header>
+
+    <div id="easter-egg" class="easter-egg" role="status" hidden>
+        <span class="easter-egg-icon" aria-hidden="true">🦄</span>
+        <span>You found the hidden path! Unicorn luck is on your side.</span>
+    </div>
 
     <div class="controls">
         <div class="controls-row">

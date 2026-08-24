@@ -2,6 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // DOM elements
     const mazeEl = document.getElementById('maze');
     const legendEl = document.getElementById('legend');
+    const titleSecretEl = document.getElementById('title-secret');
+    const easterEggEl = document.getElementById('easter-egg');
     const generateBtn = document.getElementById('generate');
     const printBtn = document.getElementById('print');
     const rowsInput = document.getElementById('rows');
@@ -53,6 +55,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastEndCornerKey = null;
     let emojiBag = [];
     let lastEmojiSetIndex = -1;
+    let titleClickCount = 0;
+    let titleClickTimeout = null;
 
     // Whether to show the solution path
     let showPath = localStorage.getItem('showPath') !== null
@@ -75,6 +79,32 @@ document.addEventListener('DOMContentLoaded', () => {
     function setupEventListeners() {
         generateBtn.addEventListener('click', generateMaze);
         printBtn.addEventListener('click', () => window.print());
+
+        // A little secret for curious players: five quick title activations reveal it.
+        function tryFindEasterEgg() {
+            if (!easterEggEl.hidden) return;
+
+            titleClickCount++;
+            clearTimeout(titleClickTimeout);
+            titleClickTimeout = setTimeout(() => {
+                titleClickCount = 0;
+            }, 1500);
+
+            if (titleClickCount === 5) {
+                titleClickCount = 0;
+                clearTimeout(titleClickTimeout);
+                easterEggEl.hidden = false;
+                titleSecretEl.classList.add('secret-found');
+            }
+        }
+
+        titleSecretEl.addEventListener('click', tryFindEasterEgg);
+        titleSecretEl.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                tryFindEasterEgg();
+            }
+        });
 
         // Add event listener for the show path checkbox
         showPathCheckbox.addEventListener('change', () => {
